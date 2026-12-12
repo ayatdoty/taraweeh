@@ -44,7 +44,7 @@ main{max-width:720px;margin:auto}
 #cont .pp{width:44px;height:44px;border-radius:22px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
 #cont .pp svg{width:20px;height:20px}
 #cont b{display:block;font-size:17px}#cont small{color:var(--mut);font-size:14px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f0f0ec;border-radius:12px;padding:3px;margin:16px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f0f0ec;border-radius:12px;padding:3px;margin:16px 0 6px}
 .seg button{height:40px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mut)}
 .seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .stick{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top)}
@@ -69,6 +69,33 @@ ul{list-style:none;margin:0;padding:0}
 .chip .bar{left:0;bottom:0;height:3px}
 .on .bar i,.tile.on .bar i,.chip.on .bar i{background:#fff}
 .done .st,.tile.done small,.chip.done{color:var(--acc)}
+.rnd section{padding:14px 0;border-bottom:1px solid var(--line)}
+.rnd h2{margin:0 0 10px;font-size:15px;color:var(--ink)}
+.rnd h2 small{font-weight:400;color:var(--mut);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{height:40px;padding:0 14px;border-radius:20px;background:#f2f2ee;font-size:15px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f0f0ec;border-radius:12px;padding:3px}
+.two.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two button{height:40px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut)}
+.two button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.stp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stp button{width:44px;height:44px;font-size:22px;font-weight:500;color:var(--acc);flex:none}
+.stp button:disabled{color:#c9c9c4}
+.stp span{flex:1;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.stp span small{display:block;font-size:12px;color:var(--mut)}
+.stp span b{font-size:16px}
+.go{display:flex;align-items:center;gap:12px;padding:16px 0}
+.go p{margin:0;flex:1;color:var(--mut);font-size:14px}
+.big{height:52px;padding:0 22px;border-radius:26px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;flex:none}
+.big svg{width:20px;height:20px}
+.big:disabled{opacity:.4}
+.mixh{display:flex;align-items:center;gap:10px;margin-top:6px}
+.mixh h2{margin:0;flex:1;font-size:17px;color:var(--ink)}
+.mixh h2 small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin:2px 0 0}
+.mixh button{height:40px;padding:0 14px;border-radius:20px;background:var(--tint);color:var(--acc);font-weight:600;font-size:14px}
 h2{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 2px}
 .empty{color:var(--mut);padding:24px 0;text-align:center}
 /* player */
@@ -136,6 +163,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 2px}
     <button role="tab" data-t="s" aria-selected="true">Surah</button>
     <button role="tab" data-t="j" aria-selected="false">Juz</button>
     <button role="tab" data-t="q" aria-selected="false">Quarter</button>
+    <button role="tab" data-t="r" aria-selected="false">Random</button>
   </div></div>
   <div id="list"></div>
 </main>
@@ -182,21 +210,23 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 // ---- tracks ----
 const T={};const L={s:[],j:[],q:[]};
-for(const [n,name,id] of DATA.s){const k='s'+n;T[k]={k,kind:'s',n,id,title:FIX[n]||name,sub:'Surah '+n};L.s.push(k)}
-for(const [n,id] of DATA.j){const k='j'+n;T[k]={k,kind:'j',n,id,title:'Juz '+n,sub:'Full juz'};L.j.push(k)}
-for(const [j,q,id] of DATA.q){const k='q'+j+'.'+q;T[k]={k,kind:'q',n:j,q,id,title:'Juz '+j+', '+ORD[q]+' quarter',sub:'Quarter'};L.q.push(k)}
+for(const [n,name,id,b,j1,j2] of DATA.s){const k='s'+n;T[k]={k,kind:'s',n,id,b,j1,j2,title:FIX[n]||name,sub:'Surah '+n};L.s.push(k)}
+for(const [n,id,b] of DATA.j){const k='j'+n;T[k]={k,kind:'j',n,id,b,j1:n,j2:n,title:'Juz '+n,sub:'Full juz'};L.j.push(k)}
+for(const [j,q,id,b] of DATA.q){const k='q'+j+'.'+q;T[k]={k,kind:'q',n:j,q,id,b,j1:j,j2:j,title:'Juz '+j+', '+ORD[q]+' quarter',sub:'Quarter'};L.q.push(k)}
 
 // ---- saved state ----
 const SK='tw1446';
-let S={pos:{},dur:{},done:{},last:null,rate:1,tab:'s',auto:true,noInstall:false};
+let S={pos:{},dur:{},done:{},last:null,rate:1,tab:'s',auto:true,noInstall:false,ctx:null,rnd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+S.rnd=Object.assign({mode:'fill',lo:20,hi:30,j1:1,j2:30,kinds:{s:true,j:true,q:true},heard:'prefer',plan:null},S.rnd);
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 
 // ---- helpers ----
 const fmt=s=>{if(!isFinite(s)||s<0)s=0;s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const mins=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.max(1,Math.round(s/60))+' min';
+const est=k=>S.dur[k]||Math.max(5,(T[k].b-60000)/14340);
 const frac=k=>{const d=S.dur[k],p=S.pos[k];return d&&p?Math.min(1,p/d):0};
-const status=k=>{if(k===cur&&!au.paused)return 'Playing';if(S.done[k])return '✓ Done';const d=S.dur[k],p=S.pos[k];if(p&&d)return mins(d-p)+' left';if(d)return mins(d);return ''};
+const status=k=>{if(k===cur&&!au.paused)return 'Playing';if(S.done[k])return '✓ Done';const d=S.dur[k],p=S.pos[k];if(p&&d)return mins(d-p)+' left';return mins(est(k))};
 const cls=k=>(k===cur?' on':'')+(S.done[k]?' done':'');
 const bar=k=>{const f=frac(k);return f>0&&!S.done[k]?'<span class="bar"><i style="width:'+(f*100).toFixed(1)+'%"></i></span>':''};
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)};
@@ -204,7 +234,7 @@ let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='b
 // ---- rendering ----
 const rowS=k=>{const t=T[k];return '<li><button class="row'+cls(k)+'" data-k="'+k+'"><span class="num">'+t.n+'</span><span class="nm"><b>'+esc(t.title)+'</b></span><span class="st">'+status(k)+'</span>'+bar(k)+'</button></li>'};
 const rowAny=k=>{const t=T[k];const lab=t.kind==='s'?t.n:t.kind==='j'?'J'+t.n:t.n+'.'+t.q;return '<li><button class="row'+cls(k)+'" data-k="'+k+'"><span class="num">'+lab+'</span><span class="nm"><b>'+esc(t.title)+'</b><small>'+(t.kind==='s'?'Surah '+t.n:t.kind==='j'?'Full juz':'Quarter')+'</small></span><span class="st">'+status(k)+'</span>'+bar(k)+'</button></li>'};
-const tileJ=k=>{const t=T[k];return '<button class="tile'+cls(k)+'" data-k="'+k+'" aria-label="Juz '+t.n+'"><b>'+t.n+'</b><small>'+(status(k)||'Juz')+'</small>'+bar(k)+'</button>'};
+const tileJ=k=>{const t=T[k];return '<button class="tile'+cls(k)+'" data-k="'+k+'" aria-label="Juz '+t.n+'"><b>'+t.n+'</b><small>'+status(k)+'</small>'+bar(k)+'</button>'};
 const rowQ=j=>'<div class="qrow"><span>Juz '+j+'</span><div>'+[1,2,3,4].map(q=>{const k='q'+j+'.'+q;return '<button class="chip'+cls(k)+'" data-k="'+k+'" aria-label="Juz '+j+' '+ORD[q]+' quarter">'+(S.done[k]?'✓ ':'')+ORD[q]+bar(k)+'</button>'}).join('')+'</div></div>';
 
 const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'').replace(/ee/g,'i').replace(/oo|ou/g,'u').replace(/aa/g,'a').replace(/(.)\1+/g,'$1').replace(/h$/,'');
@@ -228,6 +258,7 @@ function render(){
   if(q){const r=search(q);h=r.length?'<ul>'+r.map(rowAny).join('')+'</ul>':'<p class="empty">Nothing matches “'+esc(q)+'”. Try a surah name or a number.</p>'}
   else if(S.tab==='s')h='<ul>'+L.s.map(rowS).join('')+'</ul>';
   else if(S.tab==='j')h='<div class="grid">'+L.j.map(tileJ).join('')+'</div>';
+  else if(S.tab==='r')h=renderRnd();
   else{h='';for(let j=1;j<=30;j++)h+=rowQ(j)}
   $('list').innerHTML=h;
   renderCont();
@@ -239,16 +270,85 @@ function renderCont(){
   const p=S.pos[k]||0,d=S.dur[k];$('contS').textContent=d?' '+fmt(p)+' of '+fmt(d):p?' from '+fmt(p):'';
 }
 
+
+// ---- random ----
+const LV=[0,5,10,15,20,25,30,35,40,45,50,55,60,75,90,120,null];// null = no limit
+const LP=[['Any',0,null],['Under 10 min',0,10],['10–20',10,20],['20–30',20,30],['30–45',30,45],['45–60',45,60],['1 hr+',60,null]];
+const JP=[['All',1,30],['Juz 30',30,30],['29–30',29,30],['26–30',26,30],['21–30',21,30],['11–20',11,20],['1–10',1,10]];
+const KN=[['s','Surahs'],['q','Quarters'],['j','Full juz']];
+const HD=[['any','Any'],['prefer','Prefer unheard'],['only','Unheard only']];
+const lmin=v=>v===null?'No limit':v+' min';
+function scopePool(onlyUnheard){
+  const r=S.rnd;
+  return Object.keys(T).filter(k=>{const t=T[k];return r.kinds[t.kind]&&t.j2>=r.j1&&t.j1<=r.j2&&!(onlyUnheard&&S.done[k])});
+}
+const fits=(k,lo,hi)=>{const m=est(k)/60;return m>=lo&&(hi===null||m<=hi)};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pickFrom(pool){
+  const {mode,lo,hi}=S.rnd;
+  if(mode==='one'){const c=pool.filter(k=>fits(k,lo,hi));return c.length?[c[Math.floor(Math.random()*c.length)]]:[]}
+  if(!lo&&hi===null)return shuf(pool);
+  // aim for the middle of the range so a drive mix doesn't run long
+  const loS=lo*60,hiS=hi===null?Infinity:hi*60,mid=hi===null?loS:(loS+hiS)/2;let best=[],bestD=Infinity;
+  for(let a=0;a<300;a++){
+    let t=0;const out=[];
+    for(const k of shuf(pool)){const e=est(k);if(t+e<=hiS){out.push(k);t+=e;if(t>=mid)break}}
+    const dd=Math.abs(t-mid);if(t>=loS&&dd<bestD){best=out;bestD=dd;if(dd<60)break}
+  }
+  return best;
+}
+function makePlan(){
+  const h=S.rnd.heard;let plan=pickFrom(scopePool(h!=='any'));
+  if(!plan.length&&h==='prefer')plan=pickFrom(scopePool(false));
+  return plan;
+}
+function matchCount(){const p=scopePool(S.rnd.heard==='only');return S.rnd.mode==='one'?p.filter(k=>fits(k,S.rnd.lo,S.rnd.hi)).length:p.length}
+function renderRnd(){
+  const r=S.rnd,n=matchCount();
+  const chips=(arr,on,act,lab=x=>x[0])=>'<div class="chips">'+arr.map((x,i)=>'<button data-a="'+act+'" data-i="'+i+'" aria-pressed="'+on(x)+'">'+esc(lab(x))+'</button>').join('')+'</div>';
+  const stp=(act,label,val,canDn,canUp)=>'<div class="stp"><button data-a="'+act+'" data-d="-1" aria-label="'+label+' down"'+(canDn?'':' disabled')+'>−</button><span><small>'+label+'</small><b>'+esc(val)+'</b></span><button data-a="'+act+'" data-d="1" aria-label="'+label+' up"'+(canUp?'':' disabled')+'>+</button></div>';
+  const li=LV.indexOf(r.lo),hi=LV.indexOf(r.hi);
+  let h='<div class="rnd">';
+  h+='<section><h2>How to play</h2><div class="two"><button data-a="mode" data-v="one" aria-pressed="'+(r.mode==='one')+'">One recording</button><button data-a="mode" data-v="fill" aria-pressed="'+(r.mode==='fill')+'">Fill the time</button></div><p class="hint">'+(r.mode==='one'?'Picks a single recording whose length is in the range.':'Strings recordings together until the total is in the range, e.g. a 20–30 min drive.')+'</p></section>';
+  h+='<section><h2>'+(r.mode==='one'?'Recording length':'Total time')+'</h2>'+chips(LP,x=>x[1]===r.lo&&x[2]===r.hi,'lp')+'<div class="steps">'+stp('lo','From',r.lo?r.lo+' min':'0 min',li>0,LV[li+1]!==undefined&&(r.hi===null||LV[li+1]<r.hi))+stp('hi','To',lmin(r.hi),r.hi===null?true:LV[hi-1]!==undefined&&LV[hi-1]>r.lo,r.hi!==null)+'</div></section>';
+  h+='<section><h2>Juz range</h2>'+chips(JP,x=>x[1]===r.j1&&x[2]===r.j2,'jp')+'<div class="steps">'+stp('j1','From juz',r.j1,r.j1>1,r.j1<r.j2)+stp('j2','To juz',r.j2,r.j2>r.j1,r.j2<30)+'</div><p class="hint">Surahs count if any part of them is in the range.</p></section>';
+  h+='<section><h2>Include</h2>'+chips(KN,x=>r.kinds[x[0]],'kn',x=>x[1])+'</section>';
+  h+='<section><h2>Already finished</h2><div class="two three">'+HD.map(([v,t])=>'<button data-a="heard" data-v="'+v+'" aria-pressed="'+(r.heard===v)+'">'+t+'</button>').join('')+'</div></section>';
+  h+='<div class="go"><p>'+n+' recording'+(n===1?'':'s')+' to pick from</p><button class="big" data-a="go"'+(n?'':' disabled')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle and play</button></div>';
+  const plan=(r.plan||[]).filter(k=>T[k]);
+  if(plan.length){
+    const tot=plan.reduce((a,k)=>a+est(k),0);
+    h+='<div class="mixh"><h2>Your mix<small>'+plan.length+' recording'+(plan.length===1?'':'s')+' · about '+mins(tot)+'</small></h2><button data-a="go">Reshuffle</button></div><ul id="plan">'+plan.map(rowAny).join('')+'</ul>';
+  }
+  return h+'</div>';
+}
+function rndAct(b){
+  const r=S.rnd,a=b.dataset.a,i=+b.dataset.i,d=+b.dataset.d;
+  if(a==='mode')r.mode=b.dataset.v;
+  else if(a==='heard')r.heard=b.dataset.v;
+  else if(a==='lp'){r.lo=LP[i][1];r.hi=LP[i][2]}
+  else if(a==='jp'){r.j1=JP[i][1];r.j2=JP[i][2]}
+  else if(a==='kn'){const k=KN[i][0];r.kinds[k]=!r.kinds[k];if(!r.kinds.s&&!r.kinds.j&&!r.kinds.q)r.kinds[k]=true}
+  else if(a==='lo'){const n=LV[LV.indexOf(r.lo)+d];if(n!==undefined&&n!==null&&(r.hi===null||n<r.hi))r.lo=n}
+  else if(a==='hi'){const n=LV[LV.indexOf(r.hi)+d];if(n!==undefined&&(n===null||n>r.lo))r.hi=n}
+  else if(a==='j1')r.j1=Math.min(r.j2,Math.max(1,r.j1+d));
+  else if(a==='j2')r.j2=Math.max(r.j1,Math.min(30,r.j2+d));
+  else if(a==='go'){const plan=makePlan();if(!plan.length){toast('Nothing fits. Try a wider length or juz range.');return}r.plan=plan;save();load(plan[0],true,plan);setTimeout(()=>$('plan')&&$('plan').scrollIntoView({behavior:'smooth',block:'nearest'}),50);return}
+  save();const y=scrollY;render();scrollTo(0,y);
+}
+
 // ---- player ----
 const au=$('au');let cur=null,pendingSeek=0,lastSave=0;
-function load(k,autoplay){
+const ctxList=()=>S.ctx&&S.ctx.includes(cur)?S.ctx:cur?L[T[cur].kind]:[];
+function load(k,autoplay,ctx){
   const t=T[k];if(!t)return;
+  if(ctx)S.ctx=ctx.slice();else if(!(S.ctx&&S.ctx.includes(k)))S.ctx=null;
   if(cur&&cur!==k&&au.currentTime>0)S.pos[cur]=au.currentTime;
   cur=k;S.last=k;delete S.done[k];
   const p=S.pos[k]||0,d=S.dur[k];pendingSeek=(p>5&&(!d||p<d-5))?p:0;
   au.src=BASE+t.id;au.playbackRate=S.rate;au.defaultPlaybackRate=S.rate;
   $('pl').classList.remove('idle');
-  $('ptT').textContent=t.title;$('ptS').textContent=t.kind==='s'?'Surah '+t.n:'';
+  $('ptT').textContent=t.title;$('ptS').textContent=S.ctx?(S.ctx.length>1?'Mix '+(S.ctx.indexOf(k)+1)+' of '+S.ctx.length:'Random'):t.kind==='s'?'Surah '+t.n:'';
   setTimes(pendingSeek,d||0);
   meta();save();render();setNav();
   if(autoplay)play();
@@ -259,8 +359,8 @@ function play(){
 }
 function toggle(){if(!cur||au.paused)play();else au.pause()}
 function skip(d){if(!cur)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+d));}
-function step(dir){if(!cur)return;const list=L[T[cur].kind],i=list.indexOf(cur)+dir;if(i>=0&&i<list.length)load(list[i],true)}
-function setNav(){const list=cur?L[T[cur].kind]:[];const i=list.indexOf(cur);$('pv').disabled=i<=0;$('nx').disabled=i<0||i>=list.length-1}
+function step(dir){if(!cur)return;const list=ctxList(),i=list.indexOf(cur)+dir;if(i>=0&&i<list.length)load(list[i],true)}
+function setNav(){const list=ctxList();const i=list.indexOf(cur);$('pv').disabled=i<=0;$('nx').disabled=i<0||i>=list.length-1}
 const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>'};
 function paintPP(){const b=$('pp');const loading=!au.paused&&au.readyState<3;b.classList.toggle('load',loading);b.innerHTML=loading?ICON.load:au.paused?ICON.play:ICON.pause;b.setAttribute('aria-label',au.paused?'Play':'Pause')}
 let seeking=false;
@@ -280,8 +380,8 @@ au.addEventListener('timeupdate',()=>{
 au.addEventListener('ended',()=>{
   S.done[cur]=true;delete S.pos[cur];save();
   if(sleep==='eot'){setSleep(0);render();return}
-  const list=L[T[cur].kind],i=list.indexOf(cur);
-  if(S.auto&&i<list.length-1)load(list[i+1],true);else render();
+  const inMix=S.ctx&&S.ctx.includes(cur),list=ctxList(),i=list.indexOf(cur);
+  if((inMix||S.auto)&&i<list.length-1)load(list[i+1],true);else{if(inMix)toast('Mix finished');render()}
 });
 au.addEventListener('error',()=>{if(!au.src)return;paintPP();toast('Couldn’t load this recording. Check your connection and tap play.');});
 
@@ -332,7 +432,7 @@ let resetArm=0;
 $('resetB').addEventListener('click',e=>{if(Date.now()-resetArm>4000){resetArm=Date.now();e.target.textContent='Tap again to clear';return}S.pos={};S.done={};S.last=null;save();e.target.textContent='Clear listening history';closeSheets();render();toast('History cleared')});
 
 // ---- wiring ----
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k===cur){toggle();return}load(k,true)});
+$('list').addEventListener('click',e=>{const ra=e.target.closest('[data-a]');if(ra){rndAct(ra);return}const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k===cur){toggle();return}load(k,true,b.closest('#plan')?S.rnd.plan:null)});
 $('cont').addEventListener('click',()=>load(S.last,true));
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{S.tab=b.dataset.t;save();render()});
 $('q').addEventListener('input',render);
