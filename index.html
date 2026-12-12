@@ -230,7 +230,24 @@ const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 // ---- helpers ----
 const fmt=s=>{if(!isFinite(s)||s<0)s=0;s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
 const mins=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.max(1,Math.round(s/60))+' min';
-const est=k=>S.dur[k]||Math.max(5,(T[k].b-60000)/14340);
+const EXACT=DATA.d||{};
+const est=k=>EXACT[k]||S.dur[k]||Math.max(5,(T[k].b-60000)/14340);
+// for never-over planning, count an unmeasured length 10% longer to be safe
+const planLen=k=>EXACT[k]||S.dur[k]||Math.max(5,(T[k].b-60000)/14340)*1.1;
+// position in the Qur'an (0..1) from cumulative size within each kind's own series
+const POS={},END={};for(const kind of ['s','j','q']){const tot=L[kind].reduce((a,k)=>a+T[k].b,0);let c=0;for(const k of L[kind]){POS[k]=c/tot;c+=T[k].b;END[k]=c/tot}}
+// do two recordings cover the same passage? exact for juz-level facts; surah vs quarter uses positions
+const overlaps=(a,b)=>{
+  const A=T[a],B=T[b];if(a===b)return true;
+  if(A.kind!=='s'&&B.kind!=='s')return A.n===B.n&&(A.kind==='j'||B.kind==='j'||A.q===B.q);
+  if(A.kind==='s'&&B.kind==='s')return false;
+  const s=A.kind==='s'?A:B,o=A.kind==='s'?B:A,sk=s.k,ok=o.k;
+  if(o.n<s.j1||o.n>s.j2)return false;
+  if(o.kind==='j')return true;
+  const ov=Math.min(END[sk],END[ok])-Math.max(POS[sk],POS[ok]);
+  return ov>0.3*Math.min(END[sk]-POS[sk],END[ok]-POS[ok]);
+};
+const quranOrder=a=>a.slice().sort((x,y)=>POS[x]-POS[y]||(T[x].kind<T[y].kind?-1:1));
 const frac=k=>{const d=S.dur[k],p=S.pos[k];return d&&p?Math.min(1,p/d):0};
 const status=k=>{if(k===cur&&!au.paused)return 'Playing';if(S.done[k])return '✓ Done';const d=S.dur[k],p=S.pos[k];if(p&&d)return mins(d-p)+' left';return mins(est(k))};
 const cls=k=>(k===cur?' on':'')+(S.done[k]?' done':'');
@@ -286,20 +303,33 @@ function scopePool(onlyUnheard){
   const r=S.rnd;
   return Object.keys(T).filter(k=>{const t=T[k];return r.kinds[t.kind]&&t.j2>=r.j1&&t.j1<=r.j2&&!(onlyUnheard&&S.done[k])});
 }
-const fits=k=>S.rnd.min===null||est(k)<=S.rnd.min*60;
+const fits=k=>S.rnd.min===null||planLen(k)<=S.rnd.min*60;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function pickFrom(pool){
   const {mode,min}=S.rnd;
-  if(mode==='one'){const c=pool.filter(fits);return c.length?[c[Math.floor(Math.random()*c.length)]]:[]}
-  if(min===null)return shuf(pool);
-  // as close as possible to the target, over or under
-  const T=min*60;let best=[],bestD=Infinity;
-  for(let a=0;a<300;a++){
-    let t=0;const out=[];
-    for(const k of shuf(pool)){const e=est(k);if(Math.abs(t+e-T)<Math.abs(t-T)){out.push(k);t+=e}}
-    const d=Math.abs(t-T);if(out.length&&d<bestD){best=out;bestD=d;if(d<30)break}
+  if(mode==='one'){
+    // closest to the time without going over; random among those within a minute of the best
+    const c=pool.filter(fits);if(!c.length)return [];
+    if(min===null)return [c[Math.floor(Math.random()*c.length)]];
+    const top=Math.max(...c.map(planLen)),near=c.filter(k=>planLen(k)>=top-60);
+    return [near[Math.floor(Math.random()*near.length)]];
   }
-  return best;
+  if(min===null)return shuf(pool);
+  // never over the time; as close to it as possible; then fewer, longer recordings
+  const cap=min*60,fit=pool.filter(k=>planLen(k)<=cap),tries=[];
+  if(!fit.length)return [];
+  for(let a=0;a<400;a++){
+    const order=a%2?shuf(fit):fit.map(k=>[k,planLen(k)*(0.55+0.45*Math.random())]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+    let t=0;const out=[];
+    for(const k of order){const e=planLen(k);if(t+e<=cap&&!out.some(o=>overlaps(o,k))){out.push(k);t+=e}}
+    tries.push({out,t});
+  }
+  // within a minute of the best total: mostly the fewest recordings, sometimes one more for variety
+  const bestT=Math.max(...tries.map(x=>x.t)),close=tries.filter(x=>x.t>=bestT-60);
+  const fewest=Math.min(...close.map(x=>x.out.length));
+  const seen=new Set(),pool2=[];
+  for(const x of close){const id=x.out.slice().sort().join();if(x.out.length>fewest+1||seen.has(id))continue;seen.add(id);pool2.push(x,...(x.out.length===fewest?[x,x]:[]))}
+  return quranOrder(pool2[Math.floor(Math.random()*pool2.length)].out);
 }
 function makePlan(){
   const h=S.rnd.heard;let plan=pickFrom(scopePool(h!=='any'));
@@ -313,7 +343,7 @@ function renderRnd(){
   const stp=(act,label,val,canDn,canUp)=>'<div class="stp"><button data-a="'+act+'" data-d="-1" aria-label="'+label+' down"'+(canDn?'':' disabled')+'>−</button><span><small>'+label+'</small><b>'+esc(val)+'</b></span><button data-a="'+act+'" data-d="1" aria-label="'+label+' up"'+(canUp?'':' disabled')+'>+</button></div>';
   let h='<div class="rnd">';
   h+='<section><h2>How to play</h2><div class="two"><button data-a="mode" data-v="one" aria-pressed="'+(r.mode==='one')+'">One recording</button><button data-a="mode" data-v="fill" aria-pressed="'+(r.mode==='fill')+'">Fill the time</button></div><p class="hint">'+(r.mode==='one'?'Plays a single random recording.':'Strings random recordings together, e.g. for a drive.')+'</p></section>';
-  h+='<section><h2>'+(r.mode==='one'?'Time available':'Total time')+'</h2>'+chips(MP,x=>x[1]===r.min,'mp')+'<div class="mins"><label for="rmin">Or type</label><input id="rmin" type="number" inputmode="numeric" min="1" max="600" placeholder="Any" value="'+(r.min??'')+'"><span>minutes</span></div><p class="hint">'+(r.mode==='one'?'Picks one recording that fits within this time.':'Builds a mix as close as possible to this time.')+'</p></section>';
+  h+='<section><h2>'+(r.mode==='one'?'Time available':'Total time')+'</h2>'+chips(MP,x=>x[1]===r.min,'mp')+'<div class="mins"><label for="rmin">Or type</label><input id="rmin" type="number" inputmode="numeric" min="1" max="600" placeholder="Any" value="'+(r.min??'')+'"><span>minutes</span></div><p class="hint">'+(r.mode==='one'?'Picks the recording closest to this time without going over.':'Builds a mix as close to this time as possible without going over. Fewer, longer recordings are preferred, played in Qur’an order.')+'</p></section>';
   h+='<section><h2>Juz range</h2>'+chips(JP,x=>x[1]===r.j1&&x[2]===r.j2,'jp')+'<div class="steps">'+stp('j1','From juz',r.j1,r.j1>1,r.j1<r.j2)+stp('j2','To juz',r.j2,r.j2>r.j1,r.j2<30)+'</div><p class="hint">Surahs count if any part of them is in the range.</p></section>';
   h+='<section><h2>Include</h2>'+chips(KN,x=>r.kinds[x[0]],'kn',x=>x[1])+'</section>';
   h+='<section><h2>Already finished</h2><div class="two three">'+HD.map(([v,t])=>'<button data-a="heard" data-v="'+v+'" aria-pressed="'+(r.heard===v)+'">'+t+'</button>').join('')+'</div></section>';
