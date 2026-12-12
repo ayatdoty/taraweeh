@@ -87,6 +87,11 @@ ul{list-style:none;margin:0;padding:0}
 .stp span{flex:1;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums}
 .stp span small{display:block;font-size:12px;color:var(--mut)}
 .stp span b{font-size:16px}
+.mins{display:flex;align-items:center;gap:10px;margin-top:12px}
+.mins label{font-weight:600;font-size:15px}
+.mins input{width:96px;height:44px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;-webkit-appearance:none;appearance:textfield}
+.mins input::-webkit-inner-spin-button,.mins input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.mins span{color:var(--mut)}
 .go{display:flex;align-items:center;gap:12px;padding:16px 0}
 .go p{margin:0;flex:1;color:var(--mut);font-size:14px}
 .big{height:52px;padding:0 22px;border-radius:26px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;flex:none}
@@ -218,7 +223,8 @@ for(const [j,q,id,b] of DATA.q){const k='q'+j+'.'+q;T[k]={k,kind:'q',n:j,q,id,b,
 const SK='tw1446';
 let S={pos:{},dur:{},done:{},last:null,rate:1,tab:'s',auto:true,noInstall:false,ctx:null,rnd:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
-S.rnd=Object.assign({mode:'fill',lo:20,hi:30,j1:1,j2:30,kinds:{s:true,j:true,q:true},heard:'prefer',plan:null},S.rnd);
+S.rnd=Object.assign({mode:'fill',min:25,j1:1,j2:30,kinds:{s:true,j:true,q:true},heard:'prefer',plan:null},S.rnd);
+if('lo' in S.rnd){S.rnd.min=S.rnd.hi===null?null:Math.round(((S.rnd.lo||0)+S.rnd.hi)/2);delete S.rnd.lo;delete S.rnd.hi}
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 
 // ---- helpers ----
@@ -272,28 +278,26 @@ function renderCont(){
 
 
 // ---- random ----
-const LV=[0,5,10,15,20,25,30,35,40,45,50,55,60,75,90,120,null];// null = no limit
-const LP=[['Any',0,null],['Under 10 min',0,10],['10–20',10,20],['20–30',20,30],['30–45',30,45],['45–60',45,60],['1 hr+',60,null]];
+const MP=[['Any',null],['10 min',10],['15 min',15],['20 min',20],['30 min',30],['45 min',45],['1 hr',60]];
 const JP=[['All',1,30],['Juz 30',30,30],['29–30',29,30],['26–30',26,30],['21–30',21,30],['11–20',11,20],['1–10',1,10]];
 const KN=[['s','Surahs'],['q','Quarters'],['j','Full juz']];
 const HD=[['any','Any'],['prefer','Prefer unheard'],['only','Unheard only']];
-const lmin=v=>v===null?'No limit':v+' min';
 function scopePool(onlyUnheard){
   const r=S.rnd;
   return Object.keys(T).filter(k=>{const t=T[k];return r.kinds[t.kind]&&t.j2>=r.j1&&t.j1<=r.j2&&!(onlyUnheard&&S.done[k])});
 }
-const fits=(k,lo,hi)=>{const m=est(k)/60;return m>=lo&&(hi===null||m<=hi)};
+const fits=k=>S.rnd.min===null||est(k)<=S.rnd.min*60;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function pickFrom(pool){
-  const {mode,lo,hi}=S.rnd;
-  if(mode==='one'){const c=pool.filter(k=>fits(k,lo,hi));return c.length?[c[Math.floor(Math.random()*c.length)]]:[]}
-  if(!lo&&hi===null)return shuf(pool);
-  // aim for the middle of the range so a drive mix doesn't run long
-  const loS=lo*60,hiS=hi===null?Infinity:hi*60,mid=hi===null?loS:(loS+hiS)/2;let best=[],bestD=Infinity;
+  const {mode,min}=S.rnd;
+  if(mode==='one'){const c=pool.filter(fits);return c.length?[c[Math.floor(Math.random()*c.length)]]:[]}
+  if(min===null)return shuf(pool);
+  // as close as possible to the target, over or under
+  const T=min*60;let best=[],bestD=Infinity;
   for(let a=0;a<300;a++){
     let t=0;const out=[];
-    for(const k of shuf(pool)){const e=est(k);if(t+e<=hiS){out.push(k);t+=e;if(t>=mid)break}}
-    const dd=Math.abs(t-mid);if(t>=loS&&dd<bestD){best=out;bestD=dd;if(dd<60)break}
+    for(const k of shuf(pool)){const e=est(k);if(Math.abs(t+e-T)<Math.abs(t-T)){out.push(k);t+=e}}
+    const d=Math.abs(t-T);if(out.length&&d<bestD){best=out;bestD=d;if(d<30)break}
   }
   return best;
 }
@@ -302,15 +306,14 @@ function makePlan(){
   if(!plan.length&&h==='prefer')plan=pickFrom(scopePool(false));
   return plan;
 }
-function matchCount(){const p=scopePool(S.rnd.heard==='only');return S.rnd.mode==='one'?p.filter(k=>fits(k,S.rnd.lo,S.rnd.hi)).length:p.length}
+function matchCount(){const p=scopePool(S.rnd.heard==='only');return S.rnd.mode==='one'?p.filter(fits).length:p.length}
 function renderRnd(){
   const r=S.rnd,n=matchCount();
   const chips=(arr,on,act,lab=x=>x[0])=>'<div class="chips">'+arr.map((x,i)=>'<button data-a="'+act+'" data-i="'+i+'" aria-pressed="'+on(x)+'">'+esc(lab(x))+'</button>').join('')+'</div>';
   const stp=(act,label,val,canDn,canUp)=>'<div class="stp"><button data-a="'+act+'" data-d="-1" aria-label="'+label+' down"'+(canDn?'':' disabled')+'>−</button><span><small>'+label+'</small><b>'+esc(val)+'</b></span><button data-a="'+act+'" data-d="1" aria-label="'+label+' up"'+(canUp?'':' disabled')+'>+</button></div>';
-  const li=LV.indexOf(r.lo),hi=LV.indexOf(r.hi);
   let h='<div class="rnd">';
-  h+='<section><h2>How to play</h2><div class="two"><button data-a="mode" data-v="one" aria-pressed="'+(r.mode==='one')+'">One recording</button><button data-a="mode" data-v="fill" aria-pressed="'+(r.mode==='fill')+'">Fill the time</button></div><p class="hint">'+(r.mode==='one'?'Picks a single recording whose length is in the range.':'Strings recordings together until the total is in the range, e.g. a 20–30 min drive.')+'</p></section>';
-  h+='<section><h2>'+(r.mode==='one'?'Recording length':'Total time')+'</h2>'+chips(LP,x=>x[1]===r.lo&&x[2]===r.hi,'lp')+'<div class="steps">'+stp('lo','From',r.lo?r.lo+' min':'0 min',li>0,LV[li+1]!==undefined&&(r.hi===null||LV[li+1]<r.hi))+stp('hi','To',lmin(r.hi),r.hi===null?true:LV[hi-1]!==undefined&&LV[hi-1]>r.lo,r.hi!==null)+'</div></section>';
+  h+='<section><h2>How to play</h2><div class="two"><button data-a="mode" data-v="one" aria-pressed="'+(r.mode==='one')+'">One recording</button><button data-a="mode" data-v="fill" aria-pressed="'+(r.mode==='fill')+'">Fill the time</button></div><p class="hint">'+(r.mode==='one'?'Plays a single random recording.':'Strings random recordings together, e.g. for a drive.')+'</p></section>';
+  h+='<section><h2>'+(r.mode==='one'?'Time available':'Total time')+'</h2>'+chips(MP,x=>x[1]===r.min,'mp')+'<div class="mins"><label for="rmin">Or type</label><input id="rmin" type="number" inputmode="numeric" min="1" max="600" placeholder="Any" value="'+(r.min??'')+'"><span>minutes</span></div><p class="hint">'+(r.mode==='one'?'Picks one recording that fits within this time.':'Builds a mix as close as possible to this time.')+'</p></section>';
   h+='<section><h2>Juz range</h2>'+chips(JP,x=>x[1]===r.j1&&x[2]===r.j2,'jp')+'<div class="steps">'+stp('j1','From juz',r.j1,r.j1>1,r.j1<r.j2)+stp('j2','To juz',r.j2,r.j2>r.j1,r.j2<30)+'</div><p class="hint">Surahs count if any part of them is in the range.</p></section>';
   h+='<section><h2>Include</h2>'+chips(KN,x=>r.kinds[x[0]],'kn',x=>x[1])+'</section>';
   h+='<section><h2>Already finished</h2><div class="two three">'+HD.map(([v,t])=>'<button data-a="heard" data-v="'+v+'" aria-pressed="'+(r.heard===v)+'">'+t+'</button>').join('')+'</div></section>';
@@ -326,11 +329,9 @@ function rndAct(b){
   const r=S.rnd,a=b.dataset.a,i=+b.dataset.i,d=+b.dataset.d;
   if(a==='mode')r.mode=b.dataset.v;
   else if(a==='heard')r.heard=b.dataset.v;
-  else if(a==='lp'){r.lo=LP[i][1];r.hi=LP[i][2]}
+  else if(a==='mp')r.min=MP[i][1];
   else if(a==='jp'){r.j1=JP[i][1];r.j2=JP[i][2]}
   else if(a==='kn'){const k=KN[i][0];r.kinds[k]=!r.kinds[k];if(!r.kinds.s&&!r.kinds.j&&!r.kinds.q)r.kinds[k]=true}
-  else if(a==='lo'){const n=LV[LV.indexOf(r.lo)+d];if(n!==undefined&&n!==null&&(r.hi===null||n<r.hi))r.lo=n}
-  else if(a==='hi'){const n=LV[LV.indexOf(r.hi)+d];if(n!==undefined&&(n===null||n>r.lo))r.hi=n}
   else if(a==='j1')r.j1=Math.min(r.j2,Math.max(1,r.j1+d));
   else if(a==='j2')r.j2=Math.max(r.j1,Math.min(30,r.j2+d));
   else if(a==='go'){const plan=makePlan();if(!plan.length){toast('Nothing fits. Try a wider length or juz range.');return}r.plan=plan;save();load(plan[0],true,plan);setTimeout(()=>$('plan')&&$('plan').scrollIntoView({behavior:'smooth',block:'nearest'}),50);return}
@@ -436,6 +437,10 @@ $('list').addEventListener('click',e=>{const ra=e.target.closest('[data-a]');if(
 $('cont').addEventListener('click',()=>load(S.last,true));
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{S.tab=b.dataset.t;save();render()});
 $('q').addEventListener('input',render);
+const readMin=()=>{const v=parseInt($('rmin').value,10);S.rnd.min=v>0?Math.min(600,v):null};
+$('list').addEventListener('input',e=>{if(e.target.id!=='rmin')return;readMin();save();const n=matchCount(),p=document.querySelector('.go p'),g=document.querySelector('.go [data-a=go]');p.textContent=n+' recording'+(n===1?'':'s')+' to pick from';g.disabled=!n;for(const b of document.querySelectorAll('[data-a=mp]'))b.setAttribute('aria-pressed',MP[+b.dataset.i][1]===S.rnd.min)});
+$('list').addEventListener('change',e=>{if(e.target.id!=='rmin')return;readMin();save();const y=scrollY;render();scrollTo(0,y)});
+$('list').addEventListener('keydown',e=>{if(e.target.id==='rmin'&&e.key==='Enter')e.target.blur()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=search($('q').value);if(r.length){load(r[0],true);$('q').blur()}}});
 $('clr').addEventListener('click',()=>{$('q').value='';render();$('q').focus()});
 $('pp').addEventListener('click',toggle);
