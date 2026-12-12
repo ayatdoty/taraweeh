@@ -1,6 +1,6 @@
 // Caches only the app shell so it opens instantly and offline.
 // Audio is never touched: requests to other hosts pass straight to the network (streaming, no downloads).
-const CACHE = 'taraweeh-v4';
+const CACHE = 'taraweeh-v5';
 const SHELL = ['./', './index.html', './data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
