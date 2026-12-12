@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Taraweeh 1446</title>
+<meta name="description" content="Stream Musjidus Salaam's Taraweeh 1446 recitation by surah, juz or quarter.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d46">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taraweeh">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#15191c;--mut:#677079;--line:#e8e8e4;--acc:#0b5d46;--tint:#e7f2ed;--cream:#f4efe2;--pl:168px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{padding-bottom:calc(var(--pl) + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a8c6c;outline-offset:2px;border-radius:10px}
+.pad{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header{background:var(--acc);color:var(--cream);padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:16px}
+.hrow{display:flex;align-items:center;gap:12px;max-width:720px;margin:auto}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em;flex:1}
+.sub{margin:4px 0 0;font-size:14px;opacity:.85}
+.ib{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.12)}
+.ib svg{width:22px;height:22px}
+.search{max-width:720px;margin:14px auto 0;position:relative}
+.search input{width:100%;height:46px;border-radius:12px;border:0;padding:0 44px 0 42px;font-size:16px;background:var(--cream);color:var(--ink);-webkit-appearance:none}
+.search>svg{position:absolute;left:13px;top:13px;width:20px;height:20px;color:var(--mut)}
+input[type=search]::-webkit-search-cancel-button{display:none}
+#clr{position:absolute;right:2px;top:1px;width:44px;height:44px;display:none;place-items:center;color:var(--mut)}
+#clr svg{width:18px;height:18px}
+main{max-width:720px;margin:auto}
+#install{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--tint);font-size:15px;display:none;gap:10px;align-items:flex-start}
+#install p{margin:0;flex:1}#install svg{width:18px;height:18px;vertical-align:-3px}
+#install button{width:32px;height:32px;margin:-6px -8px 0 0;font-size:22px;color:var(--mut)}
+#cont{margin:14px 0 0;width:100%;display:none;align-items:center;gap:14px;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--acc)}
+#cont .pp{width:44px;height:44px;border-radius:22px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+#cont .pp svg{width:20px;height:20px}
+#cont b{display:block;font-size:17px}#cont small{color:var(--mut);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#f0f0ec;border-radius:12px;padding:3px;margin:16px 0 6px}
+.seg button{height:40px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:8px 0;text-align:left;border-bottom:1px solid var(--line);position:relative}
+.num{width:38px;height:38px;border-radius:10px;background:#f2f2ee;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;font-variant-numeric:tabular-nums}
+.nm{flex:1}.nm b{font-weight:600;display:block}.nm small{color:var(--mut);font-size:13px}
+.st{font-size:13px;color:var(--mut);flex:none;font-variant-numeric:tabular-nums}
+.bar{position:absolute;left:52px;right:0;bottom:-1px;height:3px;background:transparent}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.on .num,.tile.on,.chip.on{background:var(--acc);color:#fff}
+.on .nm b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;padding-top:10px}
+.tile{height:76px;border-radius:14px;background:#f2f2ee;display:grid;place-items:center;align-content:center;gap:2px;position:relative;overflow:hidden}
+.tile b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1}.tile small{font-size:12px;color:var(--mut)}
+.tile.on small{color:#d8eee5}
+.tile .bar{left:0;bottom:0;height:4px}
+.qrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qrow>span{width:62px;flex:none;font-weight:600;font-size:15px}
+.qrow>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1}
+.chip{height:44px;border-radius:10px;background:#f2f2ee;font-size:14px;font-weight:600;position:relative;overflow:hidden}
+.chip .bar{left:0;bottom:0;height:3px}
+.on .bar i,.tile.on .bar i,.chip.on .bar i{background:#fff}
+.done .st,.tile.done small,.chip.done{color:var(--acc)}
+h2{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 2px}
+.empty{color:var(--mut);padding:24px 0;text-align:center}
+/* player */
+#pl{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.06);padding-bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:20}
+#pl>div{max-width:720px;margin:auto}
+.prog{padding-top:10px}
+#sk{width:100%;margin:0;height:28px;-webkit-appearance:none;appearance:none;background:transparent;--p:0%}
+#sk::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--acc),var(--acc)) 0/var(--p) 100% no-repeat,#e4e4df}
+#sk::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:8px;background:var(--acc);margin-top:-6px;border:0}
+#sk::-moz-range-track{height:4px;border-radius:2px;background:#e4e4df}#sk::-moz-range-progress{height:4px;background:var(--acc)}
+#sk::-moz-range-thumb{width:16px;height:16px;border-radius:8px;background:var(--acc);border:0}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:-4px}
+.ti{display:flex;align-items:center;gap:8px;margin-top:2px}
+.ti div{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti b{font-size:16px}.ti small{color:var(--mut);font-size:13px;margin-left:6px}
+.pill{height:32px;padding:0 10px;border-radius:16px;background:#f2f2ee;font-size:13px;font-weight:600;flex:none;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px}
+.pill svg{width:15px;height:15px}
+.pill.act{background:var(--tint);color:var(--acc)}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.ctl button{width:52px;height:52px;display:grid;place-items:center;border-radius:26px}
+.ctl svg{width:28px;height:28px}
+.ctl button:disabled{opacity:.3}
+#pp{width:64px;height:64px;border-radius:32px;background:var(--acc);color:#fff}
+#pp svg{width:30px;height:30px}
+#pp.load svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pp.load svg{animation:none}}
+.idle .ctl button:not(#pp),.idle .pill{opacity:.35;pointer-events:none}
+/* sheets */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;z-index:31;padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;max-height:85vh;overflow:auto}
+.sheet>div{max-width:720px;margin:auto}
+.sheet h3{font-size:20px;margin:10px 0 8px}
+.grab{width:40px;height:5px;border-radius:3px;background:#ddd;margin:0 auto 6px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts button{height:48px;border-radius:12px;background:#f2f2ee;font-weight:600}
+.opts button[aria-pressed=true]{background:var(--acc);color:#fff}
+.sheet p{margin:0 0 12px;color:#3b4248;font-size:15px}
+.sheet a{color:var(--acc)}
+.tog{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--line);margin-top:12px;font-weight:600;width:100%;text-align:left}
+.sw{width:51px;height:31px;border-radius:16px;background:#e4e4df;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+[aria-checked=true] .sw{background:var(--acc)}[aria-checked=true] .sw::after{left:22px}
+.wide{width:100%;height:48px;border-radius:12px;background:#f2f2ee;font-weight:600;margin-top:12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--pl) + env(safe-area-inset-bottom) + 12px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;display:none;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+<header class="pad">
+  <div class="hrow">
+    <div><h1>Taraweeh 1446</h1><p class="sub">Musjidus Salaam, Musgrave</p></div>
+    <button class="ib" id="infoB" aria-label="About and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search: Kahf, 18, juz 30, 15.2" aria-label="Search surah, juz or quarter">
+    <button id="clr" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+</header>
+
+<main class="pad">
+  <div id="install"><p>Install: tap <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> Share, then <b>Add to Home Screen</b>.</p><button id="instX" aria-label="Dismiss">×</button></div>
+  <button id="cont" aria-label="Continue listening"><span class="pp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span><span><small>Continue</small><b id="contT"></b><small id="contS"></small></span></button>
+  <div class="stick" id="segW"><div class="seg" role="tablist">
+    <button role="tab" data-t="s" aria-selected="true">Surah</button>
+    <button role="tab" data-t="j" aria-selected="false">Juz</button>
+    <button role="tab" data-t="q" aria-selected="false">Quarter</button>
+  </div></div>
+  <div id="list"></div>
+</main>
+
+<div id="pl" class="pad idle"><div>
+  <div class="prog"><input id="sk" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek"></div>
+  <div class="times"><span id="cur">0:00</span><span id="rem">0:00</span></div>
+  <div class="ti">
+    <div><b id="ptT">Choose a recitation</b><small id="ptS"></small></div>
+    <button class="pill" id="spB" aria-label="Playback speed">1×</button>
+    <button class="pill" id="slB" aria-label="Sleep timer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span id="slL"></span></button>
+  </div>
+  <div class="ctl">
+    <button id="pv" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button id="bk" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><text x="12" y="15.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system,sans-serif">15</text></svg></button>
+    <button id="pp" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button id="fw" aria-label="Forward 30 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/><text x="12" y="15.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system,sans-serif">30</text></svg></button>
+    <button id="nx" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+  </div>
+</div></div>
+
+<div id="scrim"></div>
+<div class="sheet pad" id="spS" role="dialog" aria-label="Playback speed"><div><div class="grab"></div><h3>Playback speed</h3><div class="opts" id="spO"></div></div></div>
+<div class="sheet pad" id="slS" role="dialog" aria-label="Sleep timer"><div><div class="grab"></div><h3>Sleep timer</h3><div class="opts" id="slO"></div></div></div>
+<div class="sheet pad" id="inS" role="dialog" aria-label="About"><div><div class="grab"></div>
+  <h3>About</h3>
+  <p>Taraweeh 1446 recited at Musjidus Salaam by Moulana Sufiyan Tailor, Qari Muhammad Asmal, Moulana Uwais Adamjee and Qari Zaid Manjoo.</p>
+  <p>From Juz 25 onwards, parts with audio glitches were replaced by the mosque with Moulana Sufiyan Tailor's recitation. These are Taraweeh recordings, so they may contain slips.</p>
+  <p>Audio streams from the mosque's <a href="https://www.musjidussalaam.co.za/recordings/ramadan/taraweeh-1446/" target="_blank" rel="noopener">recordings page</a>. Nothing is downloaded to your phone, so you need a connection to listen.</p>
+  <button class="tog" id="autoB" role="switch" aria-checked="true"><span>Play next automatically</span><span class="sw"></span></button>
+  <button class="wide" id="resetB">Clear listening history</button>
+</div></div>
+<div id="toast" role="status"></div>
+<audio id="au" preload="none" playsinline referrerpolicy="no-referrer"></audio>
+
+<script src="data.js"></script>
+<script>
+{
+const BASE='https://www.musjidussalaam.co.za/wp-admin/admin-ajax.php?action=shareonedrive-stream&dl=1&account_id=233f00f073b4b039&drive_id=233F00F073B4B039&listtoken=405e02ea2bae2ceabe3a6ef0e3abb0ad&id=';
+const FIX={102:'At Takathur',91:'Ash Shams',92:'Al Layl',88:'Al Ghashiyah',1:'Al Fatihah'};
+const ORD=['','1st','2nd','3rd','4th'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// ---- tracks ----
+const T={};const L={s:[],j:[],q:[]};
+for(const [n,name,id] of DATA.s){const k='s'+n;T[k]={k,kind:'s',n,id,title:FIX[n]||name,sub:'Surah '+n};L.s.push(k)}
+for(const [n,id] of DATA.j){const k='j'+n;T[k]={k,kind:'j',n,id,title:'Juz '+n,sub:'Full juz'};L.j.push(k)}
+for(const [j,q,id] of DATA.q){const k='q'+j+'.'+q;T[k]={k,kind:'q',n:j,q,id,title:'Juz '+j+', '+ORD[q]+' quarter',sub:'Quarter'};L.q.push(k)}
+
+// ---- saved state ----
+const SK='tw1446';
+let S={pos:{},dur:{},done:{},last:null,rate:1,tab:'s',auto:true,noInstall:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+
+// ---- helpers ----
+const fmt=s=>{if(!isFinite(s)||s<0)s=0;s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const mins=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.max(1,Math.round(s/60))+' min';
+const frac=k=>{const d=S.dur[k],p=S.pos[k];return d&&p?Math.min(1,p/d):0};
+const status=k=>{if(k===cur&&!au.paused)return 'Playing';if(S.done[k])return '✓ Done';const d=S.dur[k],p=S.pos[k];if(p&&d)return mins(d-p)+' left';if(d)return mins(d);return ''};
+const cls=k=>(k===cur?' on':'')+(S.done[k]?' done':'');
+const bar=k=>{const f=frac(k);return f>0&&!S.done[k]?'<span class="bar"><i style="width:'+(f*100).toFixed(1)+'%"></i></span>':''};
+let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)};
+
+// ---- rendering ----
+const rowS=k=>{const t=T[k];return '<li><button class="row'+cls(k)+'" data-k="'+k+'"><span class="num">'+t.n+'</span><span class="nm"><b>'+esc(t.title)+'</b></span><span class="st">'+status(k)+'</span>'+bar(k)+'</button></li>'};
+const rowAny=k=>{const t=T[k];const lab=t.kind==='s'?t.n:t.kind==='j'?'J'+t.n:t.n+'.'+t.q;return '<li><button class="row'+cls(k)+'" data-k="'+k+'"><span class="num">'+lab+'</span><span class="nm"><b>'+esc(t.title)+'</b><small>'+(t.kind==='s'?'Surah '+t.n:t.kind==='j'?'Full juz':'Quarter')+'</small></span><span class="st">'+status(k)+'</span>'+bar(k)+'</button></li>'};
+const tileJ=k=>{const t=T[k];return '<button class="tile'+cls(k)+'" data-k="'+k+'" aria-label="Juz '+t.n+'"><b>'+t.n+'</b><small>'+(status(k)||'Juz')+'</small>'+bar(k)+'</button>'};
+const rowQ=j=>'<div class="qrow"><span>Juz '+j+'</span><div>'+[1,2,3,4].map(q=>{const k='q'+j+'.'+q;return '<button class="chip'+cls(k)+'" data-k="'+k+'" aria-label="Juz '+j+' '+ORD[q]+' quarter">'+(S.done[k]?'✓ ':'')+ORD[q]+bar(k)+'</button>'}).join('')+'</div></div>';
+
+const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'').replace(/ee/g,'i').replace(/oo|ou/g,'u').replace(/aa/g,'a').replace(/(.)\1+/g,'$1').replace(/h$/,'');
+const ART=/^(surah|sura|surat)?\s*(al|an|at|ar|as|ash|ad|az|adh|ale)?[\s-]+/i;
+const IDX=L.s.map(k=>{const t=T[k];return {k,a:norm(t.title),b:norm(t.title.replace(ART,''))}});
+
+function search(raw){
+  const q=raw.trim().toLowerCase();let m,out=[];
+  if(m=q.match(/^(?:j|juz|para|sipara)?\s*(\d{1,2})\s*(?:[.\/,:q-]|\s+q?)\s*([1-4])$/)){const k='q'+(+m[1])+'.'+m[2];if(T[k])out.push(k)}
+  if(m=q.match(/^(?:j|juz|para|sipara)\s*(\d{1,2})$/)){const n=+m[1];if(T['j'+n])out.push('j'+n,...[1,2,3,4].map(i=>'q'+n+'.'+i))}
+  else if(m=q.match(/^(?:s|surah|sura)?\s*(\d{1,3})$/)){const n=+m[1];if(T['s'+n])out.push('s'+n);if(!/^s/.test(q)&&T['j'+n])out.push('j'+n,...[1,2,3,4].map(i=>'q'+n+'.'+i))}
+  if(!out.length){const z=norm(q.replace(ART,''));if(z)for(const r of IDX)if(r.a.includes(z)||r.b.startsWith(z))out.push(r.k)}
+  return out;
+}
+
+function render(){
+  const q=$('q').value;$('clr').style.display=q?'grid':'none';
+  $('segW').style.display=q?'none':'';
+  for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-selected',b.dataset.t===S.tab);
+  let h;
+  if(q){const r=search(q);h=r.length?'<ul>'+r.map(rowAny).join('')+'</ul>':'<p class="empty">Nothing matches “'+esc(q)+'”. Try a surah name or a number.</p>'}
+  else if(S.tab==='s')h='<ul>'+L.s.map(rowS).join('')+'</ul>';
+  else if(S.tab==='j')h='<div class="grid">'+L.j.map(tileJ).join('')+'</div>';
+  else{h='';for(let j=1;j<=30;j++)h+=rowQ(j)}
+  $('list').innerHTML=h;
+  renderCont();
+}
+function renderCont(){
+  const k=S.last,c=$('cont');
+  if(!k||!T[k]||k===cur||S.done[k]){c.style.display='none';return}
+  c.style.display='flex';$('contT').textContent=T[k].title;
+  const p=S.pos[k]||0,d=S.dur[k];$('contS').textContent=d?' '+fmt(p)+' of '+fmt(d):p?' from '+fmt(p):'';
+}
+
+// ---- player ----
+const au=$('au');let cur=null,pendingSeek=0,lastSave=0;
+function load(k,autoplay){
+  const t=T[k];if(!t)return;
+  if(cur&&cur!==k&&au.currentTime>0)S.pos[cur]=au.currentTime;
+  cur=k;S.last=k;delete S.done[k];
+  const p=S.pos[k]||0,d=S.dur[k];pendingSeek=(p>5&&(!d||p<d-5))?p:0;
+  au.src=BASE+t.id;au.playbackRate=S.rate;au.defaultPlaybackRate=S.rate;
+  $('pl').classList.remove('idle');
+  $('ptT').textContent=t.title;$('ptS').textContent=t.kind==='s'?'Surah '+t.n:'';
+  setTimes(pendingSeek,d||0);
+  meta();save();render();setNav();
+  if(autoplay)play();
+}
+function play(){
+  if(!cur){const k=S.last||'s1';load(k,true);return}
+    const p=au.play();if(p)p.catch(e=>{paintPP();if(e.name!=='AbortError')toast('Couldn’t start playback. Tap play to try again.')});
+}
+function toggle(){if(!cur||au.paused)play();else au.pause()}
+function skip(d){if(!cur)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+d));}
+function step(dir){if(!cur)return;const list=L[T[cur].kind],i=list.indexOf(cur)+dir;if(i>=0&&i<list.length)load(list[i],true)}
+function setNav(){const list=cur?L[T[cur].kind]:[];const i=list.indexOf(cur);$('pv').disabled=i<=0;$('nx').disabled=i<0||i>=list.length-1}
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>'};
+function paintPP(){const b=$('pp');const loading=!au.paused&&au.readyState<3;b.classList.toggle('load',loading);b.innerHTML=loading?ICON.load:au.paused?ICON.play:ICON.pause;b.setAttribute('aria-label',au.paused?'Play':'Pause')}
+let seeking=false;
+function setTimes(c,d){if(!seeking){$('sk').value=d?Math.round(c/d*1000):0;$('sk').style.setProperty('--p',(d?c/d*100:0)+'%')}$('cur').textContent=fmt(c);$('rem').textContent=d?'-'+fmt(d-c):'--:--'}
+
+au.addEventListener('loadedmetadata',()=>{
+  if(isFinite(au.duration)&&au.duration>0)S.dur[cur]=au.duration;
+  if(pendingSeek){try{au.currentTime=pendingSeek}catch(e){}pendingSeek=0}
+  au.playbackRate=S.rate;posState();
+});
+au.addEventListener('timeupdate',()=>{
+  setTimes(au.currentTime,au.duration||S.dur[cur]||0);
+  const now=Date.now();if(now-lastSave>4000&&au.currentTime>0){lastSave=now;S.pos[cur]=au.currentTime;save();posState()}
+  checkSleep();
+});
+['play','playing','pause','waiting','canplay','stalled'].forEach(e=>au.addEventListener(e,()=>{paintPP();if(e==='pause'){if(cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}render()}if(e==='playing'){render();posState()}if('mediaSession' in navigator)navigator.mediaSession.playbackState=au.paused?'paused':'playing'}));
+au.addEventListener('ended',()=>{
+  S.done[cur]=true;delete S.pos[cur];save();
+  if(sleep==='eot'){setSleep(0);render();return}
+  const list=L[T[cur].kind],i=list.indexOf(cur);
+  if(S.auto&&i<list.length-1)load(list[i+1],true);else render();
+});
+au.addEventListener('error',()=>{if(!au.src)return;paintPP();toast('Couldn’t load this recording. Check your connection and tap play.');});
+
+const sk=$('sk');
+sk.addEventListener('input',()=>{seeking=true;const d=au.duration||S.dur[cur]||0;sk.style.setProperty('--p',sk.value/10+'%');$('cur').textContent=fmt(sk.value/1000*d)});
+sk.addEventListener('change',()=>{const d=au.duration||S.dur[cur]||0;if(d){const t=sk.value/1000*d;if(au.readyState>0)au.currentTime=t;else{pendingSeek=t;S.pos[cur]=t}}seeking=false});
+
+// ---- media session (lock screen, Control Centre, CarPlay) ----
+function meta(){
+  if(!('mediaSession' in navigator)||!cur)return;const t=T[cur];
+  navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'Taraweeh 1446',album:'Musjidus Salaam',artwork:[{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
+}
+function posState(){if(!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState)return;const d=au.duration;if(!isFinite(d)||!d)return;try{navigator.mediaSession.setPositionState({duration:d,playbackRate:au.playbackRate,position:Math.min(au.currentTime,d)})}catch(e){}}
+if('mediaSession' in navigator){
+  const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+  h('play',play);h('pause',()=>au.pause());
+  h('seekbackward',e=>skip(-(e.seekOffset||15)));h('seekforward',e=>skip(e.seekOffset||30));
+  h('previoustrack',()=>step(-1));h('nexttrack',()=>step(1));
+  h('seekto',e=>{if(e.fastSeek&&au.fastSeek)au.fastSeek(e.seekTime);else au.currentTime=e.seekTime;posState()});
+}
+
+// ---- speed ----
+const RATES=[0.75,1,1.25,1.5,1.75,2];
+const rl=r=>(r===1?'1':String(r))+'×';
+function paintRate(){$('spB').textContent=rl(S.rate);$('spB').classList.toggle('act',S.rate!==1);$('spO').innerHTML=RATES.map(r=>'<button data-r="'+r+'" aria-pressed="'+(r===S.rate)+'">'+rl(r)+'</button>').join('')}
+$('spO').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.rate=+b.dataset.r;au.playbackRate=S.rate;au.defaultPlaybackRate=S.rate;save();paintRate();posState();closeSheets()});
+
+// ---- sleep timer ----
+let sleep=0,sleepT=null;// 0 off, 'eot', or end timestamp
+const SL=[[0,'Off'],[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hour'],['eot','End of track']];
+function setSleep(v){sleep=v==='eot'?'eot':v?Date.now()+v*60000:0;clearInterval(sleepT);if(sleep&&sleep!=='eot')sleepT=setInterval(checkSleep,1000);paintSleep()}
+function checkSleep(){if(typeof sleep==='number'&&sleep&&Date.now()>=sleep){au.pause();setSleep(0);toast('Sleep timer: paused')}else paintSleep()}
+function paintSleep(){const l=$('slL');$('slB').classList.toggle('act',!!sleep);l.textContent=sleep==='eot'?'End':sleep?Math.ceil((sleep-Date.now())/60000)+'m':'';
+  $('slO').innerHTML=SL.map(([v,t])=>'<button data-v="'+v+'" aria-pressed="'+((v===0&&!sleep)||(v==='eot'&&sleep==='eot'))+'">'+t+'</button>').join('')}
+$('slO').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;setSleep(v==='eot'?'eot':+v);if(sleep)toast(v==='eot'?'Will pause at the end of this track':'Will pause in '+b.textContent);closeSheets()});
+
+// ---- sheets ----
+const openSheet=id=>{$('scrim').style.display='block';$(id).style.display='block'};
+function closeSheets(){$('scrim').style.display='none';for(const s of document.querySelectorAll('.sheet'))s.style.display='none'}
+$('scrim').addEventListener('click',closeSheets);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets();if(e.key===' '&&e.target===document.body){e.preventDefault();toggle()}});
+$('spB').addEventListener('click',()=>openSheet('spS'));
+$('slB').addEventListener('click',()=>openSheet('slS'));
+$('infoB').addEventListener('click',()=>openSheet('inS'));
+const paintAuto=()=>$('autoB').setAttribute('aria-checked',S.auto);
+$('autoB').addEventListener('click',()=>{S.auto=!S.auto;save();paintAuto()});
+let resetArm=0;
+$('resetB').addEventListener('click',e=>{if(Date.now()-resetArm>4000){resetArm=Date.now();e.target.textContent='Tap again to clear';return}S.pos={};S.done={};S.last=null;save();e.target.textContent='Clear listening history';closeSheets();render();toast('History cleared')});
+
+// ---- wiring ----
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k===cur){toggle();return}load(k,true)});
+$('cont').addEventListener('click',()=>load(S.last,true));
+for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{S.tab=b.dataset.t;save();render()});
+$('q').addEventListener('input',render);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=search($('q').value);if(r.length){load(r[0],true);$('q').blur()}}});
+$('clr').addEventListener('click',()=>{$('q').value='';render();$('q').focus()});
+$('pp').addEventListener('click',toggle);
+$('bk').addEventListener('click',()=>skip(-15));$('fw').addEventListener('click',()=>skip(30));
+$('pv').addEventListener('click',()=>step(-1));$('nx').addEventListener('click',()=>step(1));
+addEventListener('pagehide',()=>{if(cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}});
+
+// install hint (iPhone Safari, not yet installed)
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(!standalone&&!S.noInstall&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('install').style.display='flex';
+$('instX').addEventListener('click',()=>{S.noInstall=true;save();$('install').style.display='none'});
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+paintRate();paintSleep();paintAuto();paintPP();render();
+}
+</script>
+</body>
+</html>
