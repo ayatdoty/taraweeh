@@ -375,6 +375,7 @@ function load(k,autoplay,ctx){
   const t=T[k];if(!t)return;
   if(ctx)S.ctx=ctx.slice();else if(!(S.ctx&&S.ctx.includes(k)))S.ctx=null;
   if(cur&&cur!==k&&au.currentTime>0)S.pos[cur]=au.currentTime;
+  if(k!==cur)retried=null;
   cur=k;S.last=k;delete S.done[k];
   const p=S.pos[k]||0,d=S.dur[k];pendingSeek=(p>5&&(!d||p<d-5))?p:0;
   au.src=BASE+t.id;au.playbackRate=S.rate;au.defaultPlaybackRate=S.rate;
@@ -384,6 +385,27 @@ function load(k,autoplay,ctx){
   meta();save();render();setNav();
   if(autoplay)play();
 }
+// ---- wake the mosque's player ----
+// The site only serves streams after its own player has loaded its track list recently.
+// Load that page invisibly (its player loads when in view) so streams work, then remove it.
+const PAGE='https://www.musjidussalaam.co.za/recordings/ramadan/taraweeh-1446/#wpcp-405e02ea2bae2ceabe3a6ef0e3abb0ad';
+let waking=null,wokeAt=0;
+function wake(){
+  if(waking)return waking;
+  waking=new Promise(done=>{
+    const f=document.createElement('iframe');
+    f.src=PAGE;f.title='';f.tabIndex=-1;f.setAttribute('aria-hidden','true');
+    f.style.cssText='position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;z-index:99';
+    let fin=false;const end=()=>{if(fin)return;fin=true;wokeAt=Date.now();waking=null;done();setTimeout(()=>f.remove(),8000)};
+    f.addEventListener('load',()=>setTimeout(end,5000));
+    setTimeout(end,15000);
+    document.body.appendChild(f);
+  });
+  return waking;
+}
+const wakeIfStale=()=>{if(Date.now()-wokeAt>15*60000)wake()};
+let retried=null;
+
 function play(){
   if(!cur){const k=S.last||'s1';load(k,true);return}
     const p=au.play();if(p)p.catch(e=>{paintPP();if(e.name!=='AbortError')toast('Couldn’t start playback. Tap play to try again.')});
@@ -414,7 +436,20 @@ au.addEventListener('ended',()=>{
   const inMix=S.ctx&&S.ctx.includes(cur),list=ctxList(),i=list.indexOf(cur);
   if((inMix||S.auto)&&i<list.length-1)load(list[i+1],true);else{if(inMix)toast('Mix finished');render()}
 });
-au.addEventListener('error',()=>{if(!au.src)return;paintPP();toast('Couldn’t load this recording. Check your connection and tap play.');});
+au.addEventListener('error',async()=>{
+  if(!au.src)return;paintPP();
+  if(retried!==cur){
+    // most likely the mosque's player has gone to sleep: wake it, then try again once
+    retried=cur;const k=cur,at=pendingSeek||S.pos[k]||0;toast('Connecting to the mosque’s recordings…');
+    $('pp').innerHTML=ICON.load;$('pp').classList.add('load');
+    await wake();if(cur!==k)return;
+    pendingSeek=at;au.src=BASE+T[k].id;au.load();
+    const p=au.play();if(p)p.catch(()=>{paintPP();toast('Tap play to start.')});
+    return;
+  }
+  toast('Couldn’t load this recording. Check your connection and tap play.');
+});
+au.addEventListener('playing',()=>{retried=null});
 
 const sk=$('sk');
 sk.addEventListener('input',()=>{seeking=true;const d=au.duration||S.dur[cur]||0;sk.style.setProperty('--p',sk.value/10+'%');$('cur').textContent=fmt(sk.value/1000*d)});
@@ -477,7 +512,7 @@ $('pp').addEventListener('click',toggle);
 $('bk').addEventListener('click',()=>skip(-15));$('fw').addEventListener('click',()=>skip(30));
 $('pv').addEventListener('click',()=>step(-1));$('nx').addEventListener('click',()=>step(1));
 addEventListener('pagehide',()=>{if(cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}if(!document.hidden&&au.paused)wakeIfStale()});
 
 // install hint (iPhone Safari, not yet installed)
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
@@ -487,6 +522,7 @@ $('instX').addEventListener('click',()=>{S.noInstall=true;save();$('install').st
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 paintRate();paintSleep();paintAuto();paintPP();render();
+wake();
 }
 </script>
 </body>
