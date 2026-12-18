@@ -123,6 +123,14 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 2px}
 .ctl button{width:52px;height:52px;display:grid;place-items:center;border-radius:26px}
 .ctl svg{width:28px;height:28px}
 .ctl button:disabled{opacity:.3}
+#stat{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border-radius:10px;font-size:14px;background:var(--tint);color:var(--acc)}
+#stat.on{display:flex}#stat.fail{background:#fdecea;color:#9b2c1f}
+#stat span{flex:1 1 160px}
+#stat button,#stat a{height:34px;padding:0 12px;border-radius:17px;font-size:13px;font-weight:600;background:#fff;color:inherit;text-decoration:none;display:none;align-items:center}
+#stat.fail button,#stat.fail a{display:inline-flex}
+#stat i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin 1s linear infinite;flex:none}
+#stat.fail i{display:none}
+@media (prefers-reduced-motion:reduce){#stat i{animation:none}}
 #pp{width:64px;height:64px;border-radius:32px;background:var(--acc);color:#fff}
 #pp svg{width:30px;height:30px}
 #pp.load svg{animation:spin 1s linear infinite}
@@ -181,6 +189,7 @@ h2{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 2px}
     <button class="pill" id="spB" aria-label="Playback speed">1×</button>
     <button class="pill" id="slB" aria-label="Sleep timer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span id="slL"></span></button>
   </div>
+  <div id="stat" role="status"><i></i><span id="statT"></span><button id="statRetry">Try again</button><a id="statOpen" href="https://www.musjidussalaam.co.za/recordings/ramadan/taraweeh-1446/" target="_blank" rel="noopener">Open mosque page</a></div>
   <div class="ctl">
     <button id="pv" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
     <button id="bk" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><text x="12" y="15.5" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system,sans-serif">15</text></svg></button>
@@ -375,15 +384,14 @@ function load(k,autoplay,ctx){
   const t=T[k];if(!t)return;
   if(ctx)S.ctx=ctx.slice();else if(!(S.ctx&&S.ctx.includes(k)))S.ctx=null;
   if(cur&&cur!==k&&au.currentTime>0)S.pos[cur]=au.currentTime;
-  if(k!==cur)retried=null;
   cur=k;S.last=k;delete S.done[k];
   const p=S.pos[k]||0,d=S.dur[k];pendingSeek=(p>5&&(!d||p<d-5))?p:0;
-  au.src=BASE+t.id;au.playbackRate=S.rate;au.defaultPlaybackRate=S.rate;
+  au.playbackRate=S.rate;au.defaultPlaybackRate=S.rate;
   $('pl').classList.remove('idle');
   $('ptT').textContent=t.title;$('ptS').textContent=S.ctx?(S.ctx.length>1?'Mix '+(S.ctx.indexOf(k)+1)+' of '+S.ctx.length:'Random'):t.kind==='s'?'Surah '+t.n:'';
   setTimes(pendingSeek,d||0);
   meta();save();render();setNav();
-  if(autoplay)play();
+  if(autoplay)start(k,pendingSeek);
 }
 // ---- wake the mosque's player ----
 // The site only serves streams after its own player has loaded its track list recently.
@@ -403,19 +411,52 @@ function wake(){
   });
   return waking;
 }
-const wakeIfStale=()=>{if(Date.now()-wokeAt>15*60000)wake()};
-let retried=null;
 
-function play(){
-  if(!cur){const k=S.last||'s1';load(k,true);return}
-    const p=au.play();if(p)p.catch(e=>{paintPP();if(e.name!=='AbortError')toast('Couldn’t start playback. Tap play to try again.')});
+// ---- only play once the mosque's streams are ready ----
+// An asleep stream answers with an empty page, so the player errors within a second or two.
+// Each attempt uses the real player; while asleep we wake the mosque's page and retry,
+// showing that clearly, and give up with a clear message after 45 s.
+let gen=0,trying=false,ready=false;
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+function setStat(kind,msg){const e=$('stat');e.className=kind?'on'+(kind==='fail'?' fail':''):'';$('statT').textContent=msg||'';if(kind)$('pp').classList.remove('load')}
+function attempt(k){
+  return new Promise(res=>{
+    let done=false;const fin=r=>{if(done)return;done=true;clearTimeout(to);au.removeEventListener('loadedmetadata',ok);au.removeEventListener('error',bad);res(r)};
+    const ok=()=>fin(true),bad=()=>fin(false),to=setTimeout(()=>fin(null),15000);
+    au.addEventListener('loadedmetadata',ok);au.addEventListener('error',bad);
+    au.src=BASE+T[k].id;au.load();const p=au.play();if(p)p.catch(()=>{});
+  });
 }
-function toggle(){if(!cur||au.paused)play();else au.pause()}
+async function start(k,at){
+  const my=++gen;trying=true;
+  setStat(ready?'':'wait','Checking the mosque’s recordings…');
+  const until=Date.now()+45000;let woke=false;
+  while(true){
+    pendingSeek=at;
+    const r=await attempt(k);if(my!==gen)return;
+    if(r){trying=false;ready=true;setStat('');return}
+    if(r===null){trying=false;au.pause();au.removeAttribute('src');setStat('fail','Couldn’t reach the recordings. Check your connection.');paintPP();return}
+    ready=false;
+    if(!woke){woke=true;wake()}
+    const left=Math.ceil((until-Date.now())/1000);
+    if(left<=0){trying=false;au.removeAttribute('src');au.load();setStat('fail','The mosque’s recordings aren’t available right now. Opening their page usually switches them back on.');paintPP();return}
+    for(let i=0;i<4;i++){setStat('wait','Switching on the mosque’s recordings… up to '+Math.max(1,Math.ceil((until-Date.now())/1000))+'s');await sleepMs(1000);if(my!==gen)return}
+  }
+}
+function play(){
+  if(!cur){load(S.last||'s1',true);return}
+  if(!au.src||au.error||$('stat').classList.contains('fail')){
+    // the first check starts the real player straight from this tap
+    start(cur,au.currentTime||pendingSeek||S.pos[cur]||0);return;
+  }
+  const p=au.play();if(p)p.catch(e=>{paintPP();if(e.name!=='AbortError')toast('Couldn’t start playback. Tap play to try again.')});
+}
+function toggle(){if(trying){gen++;trying=false;au.pause();au.removeAttribute('src');setStat('');paintPP();return}if(!cur||au.paused)play();else au.pause()}
 function skip(d){if(!cur)return;au.currentTime=Math.max(0,Math.min((au.duration||1e9)-1,au.currentTime+d));}
 function step(dir){if(!cur)return;const list=ctxList(),i=list.indexOf(cur)+dir;if(i>=0&&i<list.length)load(list[i],true)}
 function setNav(){const list=ctxList();const i=list.indexOf(cur);$('pv').disabled=i<=0;$('nx').disabled=i<0||i>=list.length-1}
 const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>'};
-function paintPP(){const b=$('pp');const loading=!au.paused&&au.readyState<3;b.classList.toggle('load',loading);b.innerHTML=loading?ICON.load:au.paused?ICON.play:ICON.pause;b.setAttribute('aria-label',au.paused?'Play':'Pause')}
+function paintPP(){const b=$('pp');const loading=(!au.paused&&au.readyState<3&&!$('stat').classList.contains('on'))||(trying&&!$('stat').classList.contains('on'));b.classList.toggle('load',loading);b.innerHTML=loading?ICON.load:au.paused?ICON.play:ICON.pause;b.setAttribute('aria-label',au.paused?'Play':'Pause')}
 let seeking=false;
 function setTimes(c,d){if(!seeking){$('sk').value=d?Math.round(c/d*1000):0;$('sk').style.setProperty('--p',(d?c/d*100:0)+'%')}$('cur').textContent=fmt(c);$('rem').textContent=d?'-'+fmt(d-c):'--:--'}
 
@@ -436,20 +477,10 @@ au.addEventListener('ended',()=>{
   const inMix=S.ctx&&S.ctx.includes(cur),list=ctxList(),i=list.indexOf(cur);
   if((inMix||S.auto)&&i<list.length-1)load(list[i+1],true);else{if(inMix)toast('Mix finished');render()}
 });
-au.addEventListener('error',async()=>{
-  if(!au.src)return;paintPP();
-  if(retried!==cur){
-    // most likely the mosque's player has gone to sleep: wake it, then try again once
-    retried=cur;const k=cur,at=pendingSeek||S.pos[k]||0;toast('Connecting to the mosque’s recordings…');
-    $('pp').innerHTML=ICON.load;$('pp').classList.add('load');
-    await wake();if(cur!==k)return;
-    pendingSeek=at;au.src=BASE+T[k].id;au.load();
-    const p=au.play();if(p)p.catch(()=>{paintPP();toast('Tap play to start.')});
-    return;
-  }
-  toast('Couldn’t load this recording. Check your connection and tap play.');
+au.addEventListener('error',()=>{
+  if(trying||!au.src||!cur)return;
+  start(cur,au.currentTime||S.pos[cur]||0);
 });
-au.addEventListener('playing',()=>{retried=null});
 
 const sk=$('sk');
 sk.addEventListener('input',()=>{seeking=true;const d=au.duration||S.dur[cur]||0;sk.style.setProperty('--p',sk.value/10+'%');$('cur').textContent=fmt(sk.value/1000*d)});
@@ -509,10 +540,11 @@ $('list').addEventListener('keydown',e=>{if(e.target.id==='rmin'&&e.key==='Enter
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=search($('q').value);if(r.length){load(r[0],true);$('q').blur()}}});
 $('clr').addEventListener('click',()=>{$('q').value='';render();$('q').focus()});
 $('pp').addEventListener('click',toggle);
+$('statRetry').addEventListener('click',()=>{if(!cur)return;start(cur,pendingSeek||S.pos[cur]||0)});
 $('bk').addEventListener('click',()=>skip(-15));$('fw').addEventListener('click',()=>skip(30));
 $('pv').addEventListener('click',()=>step(-1));$('nx').addEventListener('click',()=>step(1));
 addEventListener('pagehide',()=>{if(cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}if(!document.hidden&&au.paused)wakeIfStale()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&au.currentTime>0){S.pos[cur]=au.currentTime;save()}if(!document.hidden&&cur&&$('stat').classList.contains('fail')){start(cur,pendingSeek||S.pos[cur]||0);return}if(!document.hidden&&au.paused&&Date.now()-wokeAt>15*60000)wake()});
 
 // install hint (iPhone Safari, not yet installed)
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
